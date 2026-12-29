@@ -83,8 +83,10 @@ That is about 1 h 25 min in total. The prototype taught three things that shaped
   | Resolved by an earlier entry | `resolved_earlier` |
   | Not resolved | `still_open` |
 
-  A resolution is void if a later entry exists in the thread, or if the resolving event's own
-  `status` is not `resolved`. The sample shows both: the 2nd-floor leak is `newly_resolved` on 29
+  A resolution is void if a later entry exists in the thread, if the resolving event's own
+  `status` is not `resolved`, or if the thread carries an `unverified_assumption` flag (a live run
+  marked the wifi complaint resolved on "I assume it sorted itself out"). The sample shows the
+  first two: the 2nd-floor leak is `newly_resolved` on 29
   May and `resolved_earlier` on 30 May; the 312 charge is "settled" on 28 May but reopens as
   `still_open` when the dispute arrives.
 
