@@ -92,6 +92,8 @@ test("grounding checks: quotes, numbers and day words must come from the sources
   assert.ok(quoteFound("Card declined for SGD 100 deposit", "Card declined for SGD 100 deposit. Guest says will settle in the morning."))
   assert.ok(quoteFound("card   declined … settle in the morning", "Card declined for SGD 100 deposit. Guest says will settle in the morning."))
   assert.ok(!quoteFound("Card declined for SGD 200 deposit", "Card declined for SGD 100 deposit."))
+  assert.ok(quoteFound("Aircon not cooling. Room 112 marked OUT OF ORDER.", "Aircon not cooling. Guest moved to room 115 for the night. Room 112 marked OUT OF ORDER."), "stitched sentences of one entry")
+  assert.ok(!quoteFound("Aircon not cooling. Room 113 marked OUT OF ORDER.", "Aircon not cooling. Room 112 marked OUT OF ORDER."), "every fragment must be verbatim")
   assert.deepEqual(unsupportedNumbers("Charge SGD 1000 to room 214", "SGD 1000 goodwill credit to room 214"), [])
   assert.deepEqual(unsupportedNumbers("Charge SGD 500 to room 214", "SGD 1000 goodwill credit to room 214"), ["500"])
   assert.deepEqual(unsupportedTemporalWords("Guest checks out Saturday morning", "Guest checks out tomorrow morning."), ["saturday"])

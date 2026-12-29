@@ -14,22 +14,18 @@ export function normalize(text: string): string {
     .trim()
 }
 
-// A quote may skip text with "..." between verbatim parts; each part must appear, in order.
+// A quote may join verbatim fragments: across "...", or across sentence/clause boundaries the
+// model stitched together (it often quotes two sentences of one entry as one quote, sometimes
+// reordered). Every fragment must appear in the source exactly; fragments under 3 characters
+// carry no evidence and are ignored.
 export function quoteFound(quote: string, sourceText: string): boolean {
   const haystack = normalize(sourceText)
-  const parts = normalize(quote)
+  const fragments = normalize(quote)
     .replace(/^["'“]+|["'”]+$/g, "")
-    .split(/\s*(?:\.\.\.|…)\s*/)
-    .map((p) => p.replace(/^[\s.,;:]+|[\s.,;:]+$/g, ""))
-    .filter(Boolean)
-  if (parts.length === 0) return false
-  let from = 0
-  for (const part of parts) {
-    const at = haystack.indexOf(part, from)
-    if (at < 0) return false
-    from = at + part.length
-  }
-  return true
+    .split(/\s*(?:\.\.\.|…)\s*|(?<=[.!?;。！？；，,])\s*/)
+    .map((p) => p.replace(/^[\s.,;:。，；！？!?]+|[\s.,;:。，；！？!?]+$/g, ""))
+    .filter((p) => p.length >= 3)
+  return fragments.length > 0 && fragments.every((f) => haystack.includes(f))
 }
 
 const NUMBER_RE = /\d+(?:[.,:]\d+)*/g
@@ -88,9 +84,11 @@ function sourceTexts(sources: Source[]): string {
   return sources.map((s) => `${s.text} ${s.section ?? ""}`).join(" ")
 }
 
-// Numbers and day words in `statement` must come from `sources`.
-function checkStatement(statement: string, sources: Source[], timezone: string, label: string): string[] {
+// Numbers and day words in `statement` must come from `sources`. Source ids the model mentions
+// ("evt_0008") are not facts and are removed first.
+function checkStatement(text: string, sources: Source[], timezone: string, label: string, ids: string[]): string[] {
   const errors: string[] = []
+  const statement = ids.reduce((acc, id) => acc.split(id).join(" "), text)
   const invented = unsupportedNumbers(statement, factHaystack(sources, timezone))
   if (invented.length) errors.push(`${label}: numbers not found in its sources: ${invented.join(", ")}`)
   const temporal = unsupportedTemporalWords(statement, sourceTexts(sources))
@@ -108,17 +106,18 @@ export function checkThread(thread: DraftThread, sourcesById: Map<string, Source
   const threadSources = [...refs].map((r) => sourcesById.get(r)!)
   if (thread.status === "resolved" && !refs.has(thread.resolvedBy)) errors.push(`${label}: resolvedBy "${thread.resolvedBy}" is not one of its refs`)
   if (thread.statements.length === 0) errors.push(`${label}: no statements`)
+  const ids = [...sourcesById.keys()].sort((a, b) => b.length - a.length)
 
   // Each statement is checked against the sources it cites, not the whole thread.
   thread.statements.forEach((statement, i) => {
     const where = `${label} statement ${i + 1}`
     errors.push(...checkEvidence(statement.evidence, refs, sourcesById, where))
     const cited = [...new Set(statement.evidence.map((e) => e.ref))].filter((r) => refs.has(r)).map((r) => sourcesById.get(r)!)
-    if (cited.length) errors.push(...checkStatement(statement.text, cited, timezone, where))
+    if (cited.length) errors.push(...checkStatement(statement.text, cited, timezone, where, ids))
   })
   for (const flag of thread.flags) errors.push(...checkEvidence(flag.evidence, refs, sourcesById, `${label} flag ${flag.kind}`))
   const rest = [thread.title, thread.action, ...thread.flags.map((f) => f.note)].join(" \n ")
-  errors.push(...checkStatement(rest, threadSources, timezone, `${label} title/action/flags`))
+  errors.push(...checkStatement(rest, threadSources, timezone, `${label} title/action/flags`, ids))
   return { ok: errors.length === 0, errors }
 }
 

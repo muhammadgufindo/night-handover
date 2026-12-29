@@ -313,7 +313,8 @@ function fallbackItem(entries: Source[], morning: string, tz: string, instructio
   // The model's title is used only if it passes the same checks as any statement.
   const texts = refs.map((s) => `${s.text} ${s.section ?? ""}`).join(" ")
   const titleOk = thread && !unsupportedNumbers(thread.title, factHaystack(refs, tz)).length && !unsupportedTemporalWords(thread.title, texts).length
-  const resolved = refs.every((s) => s.kind === "event" && s.status === "resolved")
+  // Resolution comes from the latest entry's own recorded status, never from the model.
+  const resolved = latest.kind === "event" && latest.status === "resolved"
   const evidence: Evidence[] = refs.map((s) => ({ ref: s.id, quote: s.text }))
   const flags: Flag[] = [
     { kind: "not_summarized", note: "No verified summary was produced; the entries are shown exactly as logged (latest first in the sources).", refs: refs.map((s) => s.id), evidence },
