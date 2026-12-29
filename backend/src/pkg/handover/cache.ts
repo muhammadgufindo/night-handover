@@ -14,7 +14,9 @@ const done = new Map<string, { at: number; value: HandoverResponse }>()
 const running = new Map<string, Promise<HandoverResponse>>()
 
 export function cacheKey(req: HandoverRequest): string {
-  return createHash("sha256").update(JSON.stringify([PROMPT_VERSION, req.hotel, req.events, req.proseText, req.morningDate])).digest("hex")
+  // Only the hotel fields the pipeline reads: extra fields (e.g. room count) must not split the cache.
+  const hotel = { id: req.hotel.id, name: req.hotel.name, timezone: req.hotel.timezone }
+  return createHash("sha256").update(JSON.stringify([PROMPT_VERSION, hotel, req.events, req.proseText, req.morningDate])).digest("hex")
 }
 
 export async function cached(key: string, fresh: boolean, build: () => Promise<HandoverResponse>): Promise<{ value: HandoverResponse; hit: boolean }> {
