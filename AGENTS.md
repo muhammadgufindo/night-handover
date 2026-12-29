@@ -128,7 +128,7 @@ dan test terfokus diwajibkan.
 ## Dashboard UI (gaya Juala)
 
 - Font Urbanist, light mode saja, permukaan glass, radius besar, kontrol pill, ikon garis
-  lucide-solid, tanpa emoji dan tanpa gradient mencolok.
+  lucide-react, tanpa emoji dan tanpa gradient mencolok.
 - Warna status: tomato = `act`/butuh perhatian, butter = `pending`, pine = selesai,
   ink = netral kuat.
 - **Teks UI hanya yang penting.** Tidak ada subjudul penjelas, tagline, atau hint dekoratif.
