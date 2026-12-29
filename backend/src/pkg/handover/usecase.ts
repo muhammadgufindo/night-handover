@@ -276,6 +276,11 @@ function threadItem(thread: DraftThread, sourcesById: Map<string, Source>, morni
 
   const flags: Flag[] = thread.flags.map((f) => ({ kind: f.kind, note: f.note, refs: [...new Set(f.evidence.map((e) => e.ref))], evidence: f.evidence }))
   flags.push(...deterministicFlags(refs, morning, tz, instructionHits, flags))
+  // An assumption is not a resolution ("I assume it sorted itself out").
+  if (resolvedBy && flags.some((f) => f.kind === "unverified_assumption")) {
+    log.warn("guard.resolution_is_assumption", { title: thread.title, resolvedBy: resolvedBy.id })
+    resolvedBy = null
+  }
 
   let priority = thread.priority
   const adjust = (to: Priority, reason: string) => {

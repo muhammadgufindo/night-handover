@@ -46,7 +46,7 @@ That is about 1 h 25 min in total. The prototype taught three things that shaped
   - checker rejections with reasons, retry and fallbacks;
   - priority/resolution guards, cache hits.
 - **Tests**:
-  - 10 focused tests without network (`bun run test`);
+  - 11 focused tests without network (`bun run test`);
   - live check `bun run check:sample`: 17 assertions on the 29 and 30 May handovers with the real model.
 - **Deployed**: Docker behind a Cloudflare tunnel.
 
@@ -174,7 +174,7 @@ Three claims I verified:
    the model joins two real sentences of one entry. I changed the check to accept stitched
    fragments, each of which must still be verbatim, with tests for both directions ("Room 113"
    still fails). I also stopped counting digits inside source ids ("evt_0008" was read as the
-   number 8). Both in 96bfeae; `bun run test` passes 10/10.
+   number 8). Both in 96bfeae; `bun run test` passes.
 3. **The model invents dates from relative words** (prototype). "Checks out tomorrow morning",
    logged Sat 30 May 00:45, became "checks out Saturday". The number check missed it, so I added
    the day-word check. `check:sample` asserts "309 not moved to Saturday", and the logs show the

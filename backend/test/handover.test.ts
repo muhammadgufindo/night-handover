@@ -126,6 +126,23 @@ test("rejected drafts fall back to the original entry; resolution and state are 
   for (const item of body.items) for (const ref of item.refs) assert.ok(body.sources[ref], `${ref} has a source`)
 })
 
+test("a resolution that rests on an assumption stays open", async () => {
+  const model = fakeModel(() => ({
+    threads: [
+      thread({
+        title: "Wifi", refs: ["prose-2026-05-28-07"], status: "resolved", resolvedBy: "prose-2026-05-28-07", priority: "fyi",
+        statements: [{ text: "Upper floor guest said the wifi kept dropping.", evidence: [{ ref: "prose-2026-05-28-07", quote: "complaining the wifi kept dropping" }] }],
+        flags: [{ kind: "unverified_assumption", note: "Staff assumed it sorted itself out.", evidence: [{ ref: "prose-2026-05-28-07", quote: "I assume it sorted itself out" }] }],
+      }),
+    ],
+    ignored: [],
+    translations: [],
+  }))
+  const { body } = await post(valid("2026-05-30"), model.generate)
+  const wifi = body.items.find((i: any) => i.title === "Wifi")
+  assert.equal(wifi.state, "still_open")
+})
+
 test("each statement is checked against the sources it cites", async () => {
   // "309" is in evt_0007's room field but the statement cites evt_0008 only: rejected.
   const model = fakeModel(() => ({
