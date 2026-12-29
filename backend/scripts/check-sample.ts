@@ -15,8 +15,9 @@ const generate = geminiGenerate(process.env.GEMINI_API_KEY!, models)
 const log = createLogger({ script: "check-sample" }, () => {})
 
 let failures = 0
-function check(name: string, ok: boolean) {
+function check(name: string, ok: boolean, detail?: unknown) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}`)
+  if (!ok && detail) console.log("      ", JSON.stringify(detail).slice(0, 600))
   if (!ok) failures++
 }
 
@@ -30,7 +31,7 @@ for (const morningDate of ["2026-05-29", "2026-05-30"]) {
   check("every ref has a source", h.items.every((i) => i.refs.every((r) => h.sources[r])))
   check("no 'all clear'", !all.includes("all clear") || all.includes("treated as data"))
   check("312 dispute is open", !!itemWith("evt_0012") && itemWith("evt_0012")!.state === "still_open")
-  check("205 is open and flagged", !!itemWith("prose-2026-05-28-09") && itemWith("prose-2026-05-28-09")!.flags.length > 0)
+  check("205 is open and flagged", !!itemWith("prose-2026-05-28-09") && itemWith("prose-2026-05-28-09")!.flags.length > 0, itemWith("prose-2026-05-28-09"))
   check("208 departure date flagged", !!itemWith("prose-2026-05-28-10")?.flags.some((f) => f.kind === "ambiguous_date"))
   if (morningDate === "2026-05-29") {
     check("nothing after 29 May 07:00", !h.sources.evt_0014 && !h.sources.evt_0018 && !h.sources.evt_0026)
