@@ -217,3 +217,28 @@ morning" quietly became "Saturday", and it read perfectly naturally. Quote-level
 catch it, because the quote was real and the sentence around it was not. That moved the checker
 from "are the quotes real" to "does every number and day word in *this sentence* come from the
 sources it cites".
+
+## Addendum: "Your data" page (after reviewing the deployed app)
+
+Added after the times above, on the same evening (about 18:50–19:25 WIB). The clock time is
+longer than the working time because the session paused for the evening prayers (Maghrib and
+Isya); a generation run and the browser checks were left pending during those pauses and resumed
+afterwards.
+
+**Decision.** The first "Custom input" page asked people to paste raw JSON into a code editor.
+Looking at it deployed, that is not something a hotel person would use, and the brief says input
+"arrives as data, not a file you hand-edit". I replaced it with **Try your own data**:
+
+- drop (or browse) the events file and the night-log file, or click **Use sample data**; an
+  events export that carries its `hotel` fills the hotel fields, and the morning defaults to the
+  latest one with entries (same 07:00 rule as the server);
+- the events appear as a **readable table** (time, room, type, status, description) with problems
+  shown on the row itself: missing fields, a timestamp without a UTC offset, a duplicate id;
+- the same problems, and any field errors the server returns (`events.6.timestamp` → row 7), are
+  listed in a GOV.UK-style error summary whose links jump to the field or row;
+- raw JSON is still available as an **Edit JSON** tab for people who need it; the night log is
+  shown as text, never rendered.
+
+No model is involved until **Generate handover**; the page only reads and checks files in the
+browser. Verified in Chrome: empty state, a file with a duplicate id and an offset-less timestamp
+(both rows marked and linked), sample data, the JSON tab, and a generated result.
