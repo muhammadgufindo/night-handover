@@ -1,0 +1,169 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/urbanist";
+
+/* Juala visual language (from the Rapport template), mapped onto shadcn/ui variables.
+   Light mode only. Colours live here; components use the names, never HEX. */
+:root {
+  --bg: #ebe8e1;
+  --mesh-a: #f2d3bd;
+  --mesh-b: #cfdfcd;
+  --mesh-c: #f1e4bf;
+  --glass: #ffffff75;
+  --glass-2: #ffffffa3;
+  --glass-3: #ffffffd1;
+  --solid: #f6f4ef;
+  --float: #fdfcf9;
+  --well: #17191a0f;
+  --line: #17191a17;
+  --line-2: #17191a29;
+  --rim: #ffffffc7;
+  --shadow: 0 1px 0 #ffffffb3 inset, 0 24px 48px -30px #46321e47;
+  --shadow-pop: 0 24px 60px -18px #281e1452, 0 2px 6px #281e1414;
+  --text: #17191a;
+  --muted-text: #676a66;
+  --faint: #8e918c;
+  --butter: #f2c94c;
+  --on-butter: #17191a;
+  --pine: #2f5c50;
+  --on-pine: #fbf8f2;
+  --tomato: #c8431f;
+  --on-tomato: #fbf8f2;
+  --ink: #17191a;
+  --on-ink: #fbf8f2;
+  --r-card: 26px;
+  --r-tile: 22px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* shadcn/ui contract */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--glass-2);
+  --card-foreground: var(--text);
+  --popover: var(--float);
+  --popover-foreground: var(--text);
+  --primary: var(--ink);
+  --primary-foreground: var(--on-ink);
+  --secondary: var(--glass-3);
+  --secondary-foreground: var(--text);
+  --muted: var(--well);
+  --muted-foreground: var(--muted-text);
+  --accent: var(--well);
+  --accent-foreground: var(--text);
+  --destructive: var(--tomato);
+  --border: var(--line);
+  --input: var(--line-2);
+  --ring: var(--text);
+  --radius: 0.875rem;
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: "Urbanist Variable", "Urbanist", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-faint: var(--faint);
+  --color-solid: var(--solid);
+  --color-float: var(--float);
+  --color-glass: var(--glass);
+  --color-glass-2: var(--glass-2);
+  --color-glass-3: var(--glass-3);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-butter: var(--butter);
+  --color-on-butter: var(--on-butter);
+  --color-pine: var(--pine);
+  --color-on-pine: var(--on-pine);
+  --color-tomato: var(--tomato);
+  --color-on-tomato: var(--on-tomato);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-card: var(--r-card);
+  --radius-tile: var(--r-tile);
+  --shadow-soft: var(--shadow);
+  --shadow-pop: var(--shadow-pop);
+  --ease-rapport: var(--ease);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply min-h-dvh overflow-x-hidden bg-background text-[14px] leading-[1.45] font-medium text-foreground antialiased;
+  }
+  ::selection {
+    background: var(--butter);
+    color: var(--on-butter);
+  }
+}
+
+@layer components {
+  /* One static gradient layer: no blur, no animation (keeps transitions smooth). */
+  .mesh {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(62vmax 62vmax at 13% 7%, var(--mesh-a), transparent 70%),
+      radial-gradient(70vmax 70vmax at 92% 102%, var(--mesh-b), transparent 70%),
+      radial-gradient(46vmax 46vmax at 78% 6%, var(--mesh-c), transparent 70%),
+      var(--bg);
+  }
+  .surface {
+    background: var(--glass-2);
+    border: 1px solid var(--rim);
+    box-shadow: var(--shadow);
+    border-radius: var(--r-card);
+  }
+  .rise {
+    animation: rise 0.45s var(--ease) both;
+  }
+  mark {
+    background: color-mix(in srgb, var(--butter) 55%, transparent);
+    color: inherit;
+    border-radius: 4px;
+    padding: 0 2px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
