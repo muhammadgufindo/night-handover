@@ -8,9 +8,11 @@
   in this repo.
 - 17:10–17:27: design. Research into real hotel log-book products, handoff standards and evidence
   UIs, written up as [docs/design.md](docs/design.md) and agreed before any code (first commit).
-- 17:27–18:05: this build.
+- 17:27–18:00: this build.
+- 18:00–18:45: waiting for model capacity (free-tier key, see below) and verifying the 29 and 30
+  May handovers on the deployed URL. The only change in this window was this file.
 
-That is about 1 h 25 min in total. The prototype taught three things that shaped the design:
+That is about 2 h in total, of which roughly 45 minutes was waiting on the provider. The prototype taught three things that shaped the design:
 - the model rewrites relative dates,
 - the model APIs are the least reliable part of the system,
 - switching mornings must not cost a fresh 30 s generation every time.
@@ -136,6 +138,9 @@ is also added by code when a relative day word sits next to a departure.
   backlog.
 - Priority is the model's choice within a rubric; code only forces resolved items to `fyi` and
   flagged open items up to `pending`.
+- Deployed check (18:40, served from cache to anyone posting the sample): 29 May matches the
+  expected handover; 30 May matches except that 205's check-in and the "room looks empty" note
+  were split into two threads, so the note carries `incomplete` instead of `contradiction`.
 - Wording varies between runs. In one live run the 30 May handover had 205 open but without its
   contradiction flag. I tightened the prompt; it is the check most likely to vary.
 
