@@ -32,7 +32,7 @@ export default function App() {
         <div className="flex rounded-full border border-rim bg-glass-2 p-1 shadow-soft">
           {([
             ["handover", "#/", "Handover"],
-            ["custom", "#/custom", "Custom input"],
+            ["custom", "#/custom", "Your data"],
           ] as const).map(([key, href, label]) => (
             <a
               key={key}

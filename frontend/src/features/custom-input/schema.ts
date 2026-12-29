@@ -1,51 +1,24 @@
 import { z } from "zod"
 
-// Client-side checks for quick feedback; the server's validation stays the source of truth and
-// its field errors are mapped back onto these fields (see serverIssueField).
 export const formSchema = z.object({
   hotelName: z.string().trim().min(1, "Enter the hotel name"),
   hotelId: z.string().trim().min(1, "Enter a hotel id, e.g. lumen-sg"),
   timezone: z.string().regex(/^[+-]\d{2}:\d{2}$/, "Choose the hotel's UTC offset"),
   morningDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the handover morning"),
-  eventsJson: z.string().superRefine((value, ctx) => {
-    if (!value.trim()) return
-    try {
-      const parsed: unknown = JSON.parse(value)
-      if (!Array.isArray(parsed) && !Array.isArray((parsed as { events?: unknown })?.events)) {
-        ctx.addIssue({ code: "custom", message: "Events must be a JSON array, or an object with an \"events\" array" })
-      }
-    } catch (err) {
-      ctx.addIssue({ code: "custom", message: `Events are not valid JSON: ${err instanceof Error ? err.message : "parse error"}` })
-    }
-  }),
-  proseText: z.string(),
 })
 
 export type FormValues = z.infer<typeof formSchema>
-export const FIELD_LABELS: Record<keyof FormValues, string> = {
-  hotelName: "Hotel name",
-  hotelId: "Hotel id",
-  timezone: "Timezone",
-  morningDate: "Morning",
-  eventsJson: "Events",
-  proseText: "Night log",
-}
+export const FIELD_LABELS: Record<keyof FormValues, string> = { hotelName: "Hotel name", hotelId: "Hotel id", timezone: "Timezone", morningDate: "Morning" }
 
-// Accepts a bare array or a whole events.json file ({ hotel, events }).
-export function parseEvents(value: string): unknown[] {
-  if (!value.trim()) return []
-  const parsed: unknown = JSON.parse(value)
-  return Array.isArray(parsed) ? parsed : ((parsed as { events: unknown[] }).events ?? [])
-}
-
-// "events.3.timestamp" → eventsJson with "Event 4, timestamp: …".
-export function serverIssueField(path: string, message: string): { field: keyof FormValues; message: string } {
-  const [head, index, ...rest] = path.split(".")
-  if (head === "hotel") return { field: index === "timezone" ? "timezone" : index === "id" ? "hotelId" : "hotelName", message }
-  if (head === "events") return { field: "eventsJson", message: index !== undefined ? `Event ${Number(index) + 1}${rest.length ? `, ${rest.join(".")}` : ""}: ${message}` : message }
-  if (head === "morningDate") return { field: "morningDate", message }
-  if (head === "proseText") return { field: "proseText", message }
-  return { field: "eventsJson", message: path ? `${path}: ${message}` : message }
+// Where a server validation issue belongs: a form field, an events row, or the files.
+export type IssueTarget = { field: keyof FormValues } | { row: number } | { events: true } | { log: true }
+export function issueTarget(path: string): IssueTarget {
+  const [head, second] = path.split(".")
+  if (head === "hotel") return { field: second === "timezone" ? "timezone" : second === "id" ? "hotelId" : "hotelName" }
+  if (head === "morningDate") return { field: "morningDate" }
+  if (head === "events" && second !== undefined && /^\d+$/.test(second)) return { row: Number(second) }
+  if (head === "proseText") return { log: true }
+  return { events: true }
 }
 
 export const TIMEZONES = [
